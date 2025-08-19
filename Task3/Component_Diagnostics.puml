@@ -1,0 +1,32 @@
+@startuml Component_Diagnostics
+title Сбор диагнорстики с устройств (компоненты)
+
+!include <C4/C4_Component>
+
+System_Ext(WaterFilter, "Системы фильтрации воды")
+System_Ext(FoodBunker, "Бункеры с кормом")
+
+Container_Boundary(PigMon, "Мониторинг свиноводческих ферм") {
+  Container(Diagnostics, "Сбор диагностики с устройств")
+  Container(LocalDB, "Локальная БД мониторинга")
+  Container(Metrics, "Сборщик метрик")
+  Container(Notify, "Сервис оповещения")
+}
+
+Container(Diagnostics, "Сбор диагностики с устройств") {
+  Component(DiagCollector, "Прием диагностических данных")
+  Component(DataSchema, "Схема данных")
+  Component(MetricGen, "Генератор метрик")
+  Component(NotifyGen, "Генератор оповещений")
+}
+
+Rel(WaterFilter, DiagCollector, "Отправляeт диагностику")
+Rel(FoodBunker, DiagCollector, "Отправляeт диагностику")
+Rel(DataSchema, LocalDB, "Использует для размещения")
+Rel(NotifyGen, Notify, "Генерирует оповещения")
+Rel(MetricGen, Metrics, "Передает метрики")
+Rel(DiagCollector, NotifyGen, "Данные для оповещения")
+Rel(DiagCollector, MetricGen, "Данные для метрик")
+Rel(DiagCollector, DataSchema, "Буферизация данных")
+
+@enduml

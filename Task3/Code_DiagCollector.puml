@@ -1,0 +1,41 @@
+@startuml Code_DiagCollector
+title Прием диагностических данных
+
+class DiagCollector {
+  +List<Equipment> equipments
+  +addEquipment(Equipment equipment)
+  +newEvent(Event event)
+}
+
+class Equipment {
+  +String id
+  +String type
+  +String model
+  +String description
+  +String placing
+  +List<Event> events
+}
+
+DiagCollector "1" -- "0..*" Equipment: has
+
+class Event {
+  +String equipmentId
+  +String kind
+  +DateTime stamp
+}
+
+Equipment "1" -- "0..*" Event: has
+
+class WaterFilterEvent {
+  +Fload contamination
+}
+
+class FoodBunkerEvent {
+  +Float food_level
+  +Float temperature
+}
+
+Event <|-- WaterFilterEvent
+Event <|-- FoodBunkerEvent
+
+@enduml

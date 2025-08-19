@@ -1,0 +1,45 @@
+@startuml Container_PigMon2
+title Мониторинг свиноводческих ферм (контейнеры)
+
+!include <C4/C4_Container>
+
+Person(Operator, "Оператор")
+
+Container_Boundary(PigMon, "Мониторинг свиноводческих ферм") {
+  Container(AppAPI, "API мониторинга", "Python, FastAPI")
+  Container(CentralDB, "Основная БД мониторинга", "PostgreSQL")
+  Container(Behavior, "Анализатор поведения животных", "C++, ИИ")
+  Container(Notify, "Сервис оповещения", "Python, Flask")
+  Container(Metrics, "Сборщик метрик", "Python, Flask")
+  Container_Boundary(farm, "Ферма") {
+    Container(Recognition, "Сервис видеоаналитики", "C++")
+    Container(Diagnostics, "Сбор диагностики с устройств", "Go")
+    Container(FeedApp, "Управление кормушками", "Go")
+  }
+}
+
+System_Ext(WebApp, "Веб приложение")
+System_Ext(MobileApp, "Мобильное приложение")
+System_Ext(VideoCam, "Видеокамеры")
+System_Ext(WaterFilter, "Системы фильтрации воды")
+System_Ext(FoodBunker, "Бункеры с кормом")
+System_Ext(Feeding, "Кормушки и поилки")
+System_Ext(Kafka, "Брокер сообщений")
+
+Rel(WebApp, AppAPI, "Обращается к API", "REST API")
+Rel(MobileApp, AppAPI, "Обращается к API", "REST API")
+Rel(AppAPI, CentralDB, "Обмен данными", "Postgres Protocol")
+Rel(VideoCam, Recognition, "Подаeт изображение", "Ethernet, IP")
+Rel(Recognition, Behavior, "Передает данные видеоаналитики", "gRPC")
+Rel(Behavior, Notify, "Генерирует оповещения", "REST API")
+Rel(Behavior, Metrics, "Передает метрики", "REST API")
+Rel(WaterFilter, Diagnostics, "Отправляeт диагностику", "LoRaWAN")
+Rel(FoodBunker, Diagnostics, "Отправляeт диагностику", "LoRaWAN")
+Rel(Diagnostics, Notify, "Генерирует оповещения", "REST API")
+Rel(Diagnostics, Metrics, "Передает метрики", "REST API")
+Rel(FeedApp, Feeding, "Управляет подачей корма и воды", "LoRaWAN")
+Rel(FeedApp, Metrics, "Передает метрики", "REST API")
+Rel(Notify, Operator, "Отправляет оповещения", "SMS")
+Rel(Metrics, Kafka, "Публикует метрики", "Kafka Protocol")
+
+@enduml
