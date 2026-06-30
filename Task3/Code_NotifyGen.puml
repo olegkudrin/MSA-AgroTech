@@ -1,0 +1,19 @@
+@startuml Code_NotifyGen
+title Генератор оповещений
+
+class NotifyGen {
+  +List<Notification> notifications
+  +addNotification()
+  +sendAllNotifications()
+}
+
+class Notification {
+  +String adressee
+  +String subject
+  +String level
+  +String text
+}
+
+NotifyGen "1" -- "0..*" Notification: has
+
+@enduml

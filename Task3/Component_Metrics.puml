@@ -1,0 +1,30 @@
+@startuml Component_Metrics
+title Сборщик метрик (компоненты)
+
+!include <C4/C4_Component>
+
+System_Ext(Kafka, "Брокер сообщений")
+
+Container_Boundary(PigMon, "Мониторинг свидноводческих ферм") {
+  Container(Metrics, "Сборщик метрик")
+  Container(LocalDB, "Локальная БД мониторинга")
+  Container(Behavior, "Анализатор поведения животных")
+  Container(Diagnostics, "Сбор диагностики с устройств")
+  Container(FeedApp, "Управление кормушками")
+}
+
+Container(Metrics, "Сборщик метрик") {
+  Component(WebApp, "HTTP-интерфейс", "Flask")
+  Component(DataSchema, "Схема данных", "Postgres")
+  Component(KafkaClient, "Клиент Kafka", "Confluent")
+}
+
+Rel(DataSchema, LocalDB, "Использует для размещения")
+Rel(KafkaClient, Kafka, "Публикует метрики")
+Rel(WebApp, KafkaClient, "Данные для публикации")
+Rel(WebApp, DataSchema, "Буфферизация данных")
+Rel(Behavior, WebApp, "Передает метрики")
+Rel(Diagnostics, WebApp, "Передает метрики")
+Rel(FeedApp, WebApp, "Передает метрики")
+
+@enduml

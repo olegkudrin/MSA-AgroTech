@@ -1,0 +1,29 @@
+@startuml Context_PigMon
+title Мониторинг свиноводческих ферм (контекст)
+
+top to bottom direction
+
+!include <C4/C4_Context>
+
+Person(Operator, "Оператор")
+
+System(PigMon, "Мониторинг свиноводческих ферм")
+
+System_Ext(VideoCam, "Видеокамеры")
+System_Ext(WaterFilter, "Системы фильтрации воды")
+System_Ext(FoodBunker, "Бункеры с кормом")
+System_Ext(WebApp, "Веб приложение")
+System_Ext(MobileApp, "Мобильное приложение")
+System_Ext(Feeding, "Кормушки и поилки")
+System_Ext(Kafka, "Брокер сообщений")
+
+Rel(VideoCam, PigMon, "Подаeт изображение")
+Rel(WaterFilter, PigMon, "Отправляeт диагностику")
+Rel(FoodBunker, PigMon, "Отправляeт диагностику")
+Rel(WebApp, PigMon, "Обращается к API")
+Rel(MobileApp, PigMon, "Обращается к API")
+Rel(PigMon, Feeding, "Управляет подачей корма и воды")
+Rel(PigMon, Kafka, "Публикует метрики")
+Rel(PigMon, Operator, "Отправляет оповещения")
+
+@enduml
